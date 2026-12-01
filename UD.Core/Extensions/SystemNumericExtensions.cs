@@ -101,16 +101,14 @@ namespace UD.Core.Extensions
         /// </summary>
         /// <param name="identityNumber">Geçerliliği kontrol edilecek T.C. Kimlik Numarası.</param>
         /// <returns>Geçerli bir T.C. Kimlik Numarası ise <see langword="true"/>, aksi durumda <see langword="false"/> döner.</returns>
-        public static bool IsTRIdentityNumber(this long identityNumber)
+        public static bool IsTRIdentityNumber(long identityNumber)
         {
-            var r = false;
-            var identityNumberString = (identityNumber > 0 ? identityNumber.ToString() : "");
-            if (identityNumberString.Length == MaximumLengthConstants.TRIdentityNumber)
-            {
-                var t = identityNumberString.ToCharArray().Select(x => Convert.ToInt32(Convert.ToString(x))).ToArray();
-                r = ((((t[0] + t[2] + t[4] + t[6] + t[8]) * 7) - (t[1] + t[3] + t[5] + t[7])) % 10) == t[9] && (t.Take(10).Sum() % 10) == t[10];
-            }
-            return r;
+            if (identityNumber <= 0) { return false; }
+            var identityNumberString = identityNumber.ToString();
+            if (identityNumberString.Length != MaximumLengthConstants.TRIdentityNumber) { return false; }
+            var digits = identityNumberString.Select(x => x - '0').ToArray();
+            var tenthDigit = ((((digits[0] + digits[2] + digits[4] + digits[6] + digits[8]) * 7) - (digits[1] + digits[3] + digits[5] + digits[7])) % 10 + 10) % 10;
+            return (tenthDigit == digits[9] && digits.Take(10).Sum() % 10 == digits[10]);
         }
         /// <summary>Verilen sayının geçerli bir T.C. Vergi Kimlik Numarası (VKN) olup olmadığını kontrol eder.
         /// <para>
