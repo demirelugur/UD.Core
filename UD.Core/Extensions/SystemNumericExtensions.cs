@@ -101,10 +101,9 @@ namespace UD.Core.Extensions
         /// </summary>
         /// <param name="identityNumber">Geçerliliği kontrol edilecek T.C. Kimlik Numarası.</param>
         /// <returns>Geçerli bir T.C. Kimlik Numarası ise <see langword="true"/>, aksi durumda <see langword="false"/> döner.</returns>
-        public static bool IsTRIdentityNumber(long identityNumber)
+        public static bool IsTRIdentityNumber(this long identityNumber)
         {
-            if (identityNumber <= 0) { return false; }
-            var identityNumberString = identityNumber.ToString();
+            var identityNumberString = (identityNumber > 0 ? identityNumber.ToString() : "");
             if (identityNumberString.Length != MaximumLengthConstants.TRIdentityNumber) { return false; }
             var digits = identityNumberString.Select(x => x - '0').ToArray();
             var tenthDigit = ((((digits[0] + digits[2] + digits[4] + digits[6] + digits[8]) * 7) - (digits[1] + digits[3] + digits[5] + digits[7])) % 10 + 10) % 10;

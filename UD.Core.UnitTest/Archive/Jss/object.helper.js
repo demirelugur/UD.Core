@@ -133,6 +133,14 @@ const isValidPhoneNumber = (value) => {
     let phoneRegex = /^\d{10}$/;
     return phoneRegex.test(cleanedValue);
 };
+const jsonBeauty = (value, indent = 4) => {
+    try {
+        let json = (typeof value === "string" ? JSON.parse(value) : value);
+        return JSON.stringify(json, null, indent);
+    } catch (_) {
+        throw new Error("Invalid JSON");
+    }
+};
 const toTitleCase = (value) => {
     let locale = 'tr-TR';
     value = toTitleCaseBase(value, true, ['.', '+', '(', '-'], locale);
@@ -183,6 +191,7 @@ export const objectHelper = {
     isValidEmail,
     isValidGuid,
     isValidPhoneNumber,
+    jsonBeauty,
     toTitleCase,
     toTitleCaseBase,
     stringNormalize
