@@ -147,13 +147,13 @@ namespace UD.Core.Extensions
         public static async Task FileUploadAsync(this IFormFile file, string physicallyPath, CancellationToken cancellationToken = default)
         {
             FileHelper.DirectoryCreate(new FileInfo(physicallyPath).DirectoryName);
-            using var fs = new FileStream(physicallyPath, FileMode.Create, FileAccess.Write, FileShare.None, 4096, true);
+            await using var fs = new FileStream(physicallyPath, FileMode.Create, FileAccess.Write, FileShare.None, 4096, true);
             await file.CopyToAsync(fs, cancellationToken);
         }
         /// <summary>Bir IFormFile nesnesini byte dizisine dönüştürür.</summary>
         public static async Task<byte[]> ToByteArrayAsync(this IFormFile file, CancellationToken cancellationToken = default)
         {
-            using var ms = new MemoryStream();
+            await using var ms = new MemoryStream();
             await file.CopyToAsync(ms, cancellationToken);
             return ms.ToArray();
         }

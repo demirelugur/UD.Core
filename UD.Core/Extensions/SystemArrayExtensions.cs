@@ -1,4 +1,7 @@
-﻿using System.Security.Cryptography;
+﻿using MimeDetective;
+using MimeDetective.Definitions;
+using MimeDetective.Definitions.Licensing;
+using System.Security.Cryptography;
 using System.Text;
 using UD.Core.Helper;
 using UD.Core.Managements.Files;
@@ -50,6 +53,26 @@ namespace UD.Core.Extensions
             await fs.WriteAsync(bytes.AsMemory(0, bytes.Length), cancellationToken);
             await fs.FlushAsync(cancellationToken);
             fs.Close();
+        }
+        private static readonly IContentInspector _inspector = new ContentInspectorBuilder
+        {
+            Definitions = new CondensedBuilder
+            {
+                UsageType = UsageType.PersonalNonCommercial
+            }.Build()
+        }.Build();
+        /// <summary><paramref name="content"/> veri kümesinin <paramref name="extension"/> dosya uzantısıyla eşleşip eşleşmediğini doğrular. Eşleşmiyorsa hata mesajı döndürür. </summary>
+        /// <param name="content">Doğrulanacak byte dizisi.</param>
+        /// <param name="extension">Dosya uzantısı.</param>
+        /// <returns>Hata mesajı veya boş string.</returns>
+        public static string ValidateFileMimeTypeContent(this byte[] content, string extension)
+        {
+            ArgumentNullException.ThrowIfNull(content);
+            extension = (extension ?? "").TrimStart('.').ToLowerInvariant();
+            ArgumentException.ThrowIfNullOrEmpty(extension);
+            var inspectionResults = _inspector.Inspect(content);
+            var isGenuineFile = inspectionResults.ByFileExtension().Any(x => x.Extension.Equals(extension, StringComparison.OrdinalIgnoreCase));
+            return (isGenuineFile ? "" : "Yüklenen belgenin içeriği, dosya uzantısıyla eşleşmiyor. Lütfen geçerli dosyayı yükleyiniz.");
         }
         #endregion
     }
