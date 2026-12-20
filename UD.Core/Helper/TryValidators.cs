@@ -1,5 +1,8 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.IdentityModel.Tokens;
+using MimeDetective;
+using MimeDetective.Definitions;
+using MimeDetective.Definitions.Licensing;
 using Newtonsoft.Json.Linq;
 using System.Collections;
 using System.ComponentModel.DataAnnotations;
@@ -367,6 +370,28 @@ namespace UD.Core.Helper
             if (!cityPlate.Between(1, 81)) { return false; }
             outvalue = String.Join(" ", cityPlate.ToString().Replicate(2), match.Groups["letters"].Value, match.Groups["number"].Value);
             return true;
+        }
+        private static readonly IContentInspector _inspector = new ContentInspectorBuilder
+        {
+            Definitions = new CondensedBuilder
+            {
+                UsageType = UsageType.PersonalNonCommercial
+            }.Build()
+        }.Build();
+        /// <summary><paramref name="content"/> değişkeninde verilen dosya içeriğinin, <paramref name="extension"/> parametresi ile belirtilen dosya uzantısı ile uyumlu olup olmadığını kontrol eder. Eğer içerik ve uzantı uyumsuz ise, <paramref name="errorMessage"/> parametresine hata mesajı atanır ve metot <see langword="true"/> döner. İçerik ve uzantı uyumlu ise, <paramref name="errorMessage"/> boş bir değer olarak atanır ve metot <see langword="false"/> döner.</summary>
+        /// <param name="content">Dosya içeriğini temsil eden byte dizisi.</param>
+        /// <param name="extension">Dosya uzantısı.</param>
+        /// <param name="errorMessage">Hata mesajı.</param>
+        /// <returns>İçerik ve uzantı uyumlu ise <see langword="false"/>, aksi takdirde <see langword="true"/> döner.</returns>
+        public static bool TryDetectFileExtensionMismatch(byte[] content, string extension, out string errorMessage)
+        {
+            ArgumentNullException.ThrowIfNull(content);
+            extension = (extension ?? "").TrimStart('.').ToLowerInvariant();
+            ArgumentException.ThrowIfNullOrEmpty(extension);
+            var inspectionResults = _inspector.Inspect(content);
+            var isGenuineFile = inspectionResults.ByFileExtension().Any(x => x.Extension.Equals(extension, StringComparison.OrdinalIgnoreCase));
+            errorMessage = (isGenuineFile ? "" : "Belgenin içeriği, dosya uzantısıyla eşleşmiyor.");
+            return !isGenuineFile;
         }
     }
 }
